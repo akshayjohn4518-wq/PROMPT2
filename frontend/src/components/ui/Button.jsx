@@ -2,7 +2,7 @@ import { Loader2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 const VARIANTS = {
-  primary: 'bg-accent text-white hover:bg-accent-strong disabled:bg-accent/40',
+  primary: 'bg-accent text-canvas shadow-[0_0_24px_-6px_rgb(54_216_242/0.55)] hover:bg-accent-strong disabled:bg-accent/40 disabled:shadow-none',
   secondary: 'border border-line-strong bg-surface-2 text-fg hover:bg-surface-3 disabled:text-fg-subtle',
   ghost: 'text-fg-muted hover:bg-surface-2 hover:text-fg disabled:text-fg-subtle',
 }

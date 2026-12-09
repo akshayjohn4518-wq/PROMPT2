@@ -1,7 +1,9 @@
-import { ChevronLeft, ChevronRight, FilePlus2, FolderSearch, RefreshCw, Search, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, FilePlus2, FolderSearch, LayoutGrid, Orbit, RefreshCw, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { SpatialGallery } from '../components/immersive/SpatialGallery'
 import { ReportCard } from '../components/reports/ReportCard'
+import { deviceTier, hasWebGL } from '../components/universe/capabilities'
 import { Button, LinkButton } from '../components/ui/Button'
 import { Select, TextInput } from '../components/ui/FormField'
 import { PageHeader } from '../components/ui/PageHeader'
@@ -24,13 +26,17 @@ export function ReportsPage() {
   const q = params.get('q') ?? ''
   const page = Math.max(1, Number(params.get('page')) || 1)
   const [search, setSearch] = useState(q)
+  const navigate = useNavigate()
+  // Presentation only: 3D "space" view on capable devices, conventional grid otherwise or on request.
+  const canSpace = hasWebGL()
+  const view = canSpace && (params.get('view') ?? (deviceTier() === 'full' ? 'space' : 'grid')) === 'space' ? 'space' : 'grid'
 
   // Build from the live URL at call time, never a render-time copy: a debounced search
   // firing after "Clear" would otherwise restore the old filters.
   const update = (patch) => {
     const next = new URLSearchParams(window.location.search)
     Object.entries(patch).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)))
-    if (!('page' in patch)) next.delete('page')
+    if (!('page' in patch) && !('view' in patch)) next.delete('page')
     setParams(next, { replace: true })
   }
 
@@ -62,8 +68,8 @@ export function ReportsPage() {
         }
       />
 
-      <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-3 lg:flex-row lg:items-center">
-        <div className="relative flex-1">
+      <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-3 lg:flex-row lg:flex-wrap lg:items-center">
+        <div className="relative min-w-[14rem] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-subtle" aria-hidden="true" />
           <TextInput id="report-search" type="search" aria-label="Search by item name" placeholder="Search by item name" value={search} onChange={(e) => setSearch(e.target.value)} maxLength={100} className="pl-9" />
         </div>
@@ -89,8 +95,18 @@ export function ReportsPage() {
             </option>
           ))}
         </Select>
+        {canSpace && (
+          <div role="radiogroup" aria-label="View" className="flex rounded-lg border border-line bg-surface-2 p-1">
+            {[['space', 'Space', Orbit], ['grid', 'Grid', LayoutGrid]].map(([v, label, Icon]) => (
+              <button key={v} type="button" role="radio" aria-checked={view === v} onClick={() => update({ view: v })}
+                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${view === v ? 'bg-surface-3 text-fg' : 'text-fg-muted hover:text-fg'}`}>
+                <Icon className="size-3.5" aria-hidden="true" /> {label}
+              </button>
+            ))}
+          </div>
+        )}
         {filtered && (
-          <Button variant="ghost" size="sm" icon={X} onClick={() => { setSearch(''); setParams({}, { replace: true }) }}>
+          <Button variant="ghost" size="sm" icon={X} onClick={() => { setSearch(''); setParams(view === 'space' && params.get('view') ? { view: 'space' } : {}, { replace: true }) }}>
             Clear
           </Button>
         )}
@@ -113,13 +129,17 @@ export function ReportsPage() {
             {data.total} report{data.total === 1 ? '' : 's'}
             {loading && ' · refreshing…'}
           </p>
-          <ul className={`grid gap-4 sm:grid-cols-2 xl:grid-cols-3 ${loading ? 'opacity-60' : ''}`}>
-            {data.items.map((r) => (
-              <li key={r.id}>
-                <ReportCard report={r} />
-              </li>
-            ))}
-          </ul>
+          {view === 'space' ? (
+            <SpatialGallery reports={data.items} busy={loading} onOpen={(id) => navigate(`/reports/${id}`)} />
+          ) : (
+            <ul className={`grid gap-4 sm:grid-cols-2 xl:grid-cols-3 ${loading ? 'opacity-60' : ''}`}>
+              {data.items.map((r) => (
+                <li key={r.id}>
+                  <ReportCard report={r} />
+                </li>
+              ))}
+            </ul>
+          )}
           {data.total_pages > 1 && (
             <nav className="flex items-center justify-between gap-3" aria-label="Pagination">
               <Button size="sm" icon={ChevronLeft} disabled={page <= 1} onClick={() => update({ page: String(page - 1) })}>

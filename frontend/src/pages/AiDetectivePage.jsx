@@ -6,6 +6,7 @@ import { PageHeader } from '../components/ui/PageHeader'
 import { getErrorMessage } from '../services/apiClient'
 import { matchService } from '../services/matchService'
 import { formatDateTime } from '../utils/format'
+import { InvestigationScanner } from '../components/immersive/InvestigationScanner'
 
 const POLL_MS = 1500
 const PHASES = [
@@ -125,6 +126,12 @@ export function AiDetectivePage() {
             {running ? 'Investigating…' : 'Run investigation'}
           </Button>
         }
+      />
+
+      <InvestigationScanner
+        running={running}
+        phaseLabel={running ? PHASES[phaseIndex]?.label : null}
+        summary={stats ? `${stats.reports_total} reports on file · ${stats.matches_total} potential matches saved` : null}
       />
 
       <section aria-label="Investigation statistics" className="grid grid-cols-2 gap-3 lg:grid-cols-5">

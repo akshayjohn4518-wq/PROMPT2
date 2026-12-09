@@ -31,7 +31,9 @@ export function SubmissionSuccess({ result, onReset }) {
       </div>
 
       <div className="grid gap-5 px-5 py-5 sm:grid-cols-[160px_1fr]">
-        <ReportImage imageUrl={report.image_url} alt={report.item_name} className="h-40 w-full rounded-lg sm:size-40" />
+        <div className="animate-materialize [perspective:800px]">
+          <ReportImage imageUrl={report.image_url} alt={report.item_name} className="h-40 w-full rounded-lg shadow-[0_0_40px_-8px_rgb(54_216_242/0.5)] sm:size-40" />
+        </div>
         <div className="min-w-0 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <ReportTypeBadge type={report.report_type} />

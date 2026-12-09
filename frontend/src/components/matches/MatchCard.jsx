@@ -5,17 +5,17 @@ import { ReportTypeBadge } from '../reports/ReportBadges'
 import { ReportImage } from '../reports/ReportImage'
 import { AIExplanation, CLASSIFICATION, EvidenceList, ScoreBlock, ScoreBreakdown } from './MatchParts'
 
-function ReportSide({ report }) {
+function ReportSide({ report, hidePhoto = false }) {
   return (
     <div className="min-w-0 space-y-2.5">
-      <Link to={`/reports/${report.id}`} className="group block overflow-hidden rounded-lg border border-line">
+      {!hidePhoto && <Link to={`/reports/${report.id}`} className="group block overflow-hidden rounded-lg border border-line">
         <div className="relative">
           <ReportImage imageUrl={report.image_url} alt={report.item_name} className="aspect-[4/3] w-full" />
           <div className="absolute left-2 top-2">
             <ReportTypeBadge type={report.report_type} />
           </div>
         </div>
-      </Link>
+      </Link>}
       <div className="min-w-0">
         <Link to={`/reports/${report.id}`} className="line-clamp-1 text-sm font-semibold text-fg hover:text-accent">
           {report.item_name}
@@ -35,19 +35,19 @@ function ReportSide({ report }) {
 }
 
 /** One saved match. `full` shows every piece of evidence (detail page). */
-export function MatchCard({ match, full = false }) {
+export function MatchCard({ match, full = false, hidePhotos = false }) {
   const c = CLASSIFICATION[match.classification] ?? CLASSIFICATION.low
   return (
     <article className={`rounded-xl border bg-surface ${c.ring}`} data-testid="match-card">
       <div className="grid gap-5 p-5 md:grid-cols-[1fr_auto_1fr] md:items-start">
-        <ReportSide report={match.lost_report} />
+        <ReportSide report={match.lost_report} hidePhoto={hidePhotos} />
         <div className="order-first flex flex-col items-center gap-4 md:order-none md:w-48 md:pt-6">
           <ScoreBlock score={match.compatibility_score} classification={match.classification} size={full ? 'lg' : 'md'} />
           <div className="w-full">
             <ScoreBreakdown scores={match.scores} />
           </div>
         </div>
-        <ReportSide report={match.found_report} />
+        <ReportSide report={match.found_report} hidePhoto={hidePhotos} />
       </div>
       <div className="space-y-4 border-t border-line p-5">
         <div className="grid gap-5 sm:grid-cols-2">

@@ -1,7 +1,7 @@
 import { ArrowLeft, CalendarDays, Clock, Lock, MapPin, RefreshCw, Tag } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import { ReportStatusBadge, ReportTypeBadge } from '../components/reports/ReportBadges'
-import { ReportImage } from '../components/reports/ReportImage'
+import { ObjectStage } from '../components/immersive/ObjectStage'
 import { ReportAnalysisCard, ReportMatchesCard } from '../components/reports/ReportInvestigation'
 import { Button, LinkButton } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
@@ -43,14 +43,12 @@ export function ReportDetailPage() {
       {back}
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="space-y-6 lg:col-span-3">
-          <Card className="overflow-hidden">
-            <ReportImage imageUrl={report.image_url} alt={report.item_name} className="aspect-[4/3] w-full" iconClassName="size-8" />
-          </Card>
+          <ObjectStage imageUrl={report.image_url} alt={report.item_name} type={report.report_type} className="animate-reveal" />
           <ReportAnalysisCard reportId={report.id} />
         </div>
 
-        <div className="space-y-6 lg:col-span-2">
-        <Card>
+        <div className="animate-reveal space-y-6 lg:col-span-2 [animation-delay:120ms]">
+        <Card className="glass">
           <div className="space-y-5 p-5">
             <div className="flex flex-wrap items-center gap-2">
               <ReportTypeBadge type={report.report_type} />

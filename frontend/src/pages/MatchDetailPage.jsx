@@ -1,6 +1,7 @@
 import { ArrowLeft, Info, Lock, RefreshCw } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import { StartClaimPanel } from '../components/claims/StartClaimPanel'
+import { MatchConnection } from '../components/immersive/MatchConnection'
 import { MatchCard } from '../components/matches/MatchCard'
 import { SCORE_DISCLAIMER } from '../components/matches/MatchParts'
 import { Button, LinkButton } from '../components/ui/Button'
@@ -46,7 +47,10 @@ export function MatchDetailPage() {
           {match.lost_report.item_name} <span className="text-fg-subtle">↔</span> {match.found_report.item_name}
         </h1>
       </div>
-      <MatchCard match={match} full />
+      <section className="relative overflow-hidden rounded-2xl border border-line bg-[radial-gradient(ellipse_at_top,rgb(54_216_242/0.07),transparent_60%)] p-6">
+        <MatchConnection match={match} />
+      </section>
+      <MatchCard match={match} full hidePhotos />
       <StartClaimPanel matchId={match.id} matchStatus={match.status} />
       <section className="rounded-xl border border-line bg-surface p-5">
         <h2 className="text-sm font-semibold text-fg">How the score was calculated</h2>
