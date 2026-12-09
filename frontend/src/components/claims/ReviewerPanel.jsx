@@ -105,7 +105,7 @@ export function ReviewerPanel({ onChange }) {
   const pending = items?.filter((i) => i.claim.status === 'manual_review') ?? []
   const done = items?.filter((i) => i.claim.status !== 'manual_review') ?? []
   return (
-    <Card>
+    <Card className="glass">
       <CardHeader icon={Gavel} title="Manual review"
         description="For claims that need human judgement. Reviewers see answers and per-question results, never the owner's private clues." />
       <CardBody className="space-y-4">

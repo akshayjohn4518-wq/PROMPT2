@@ -33,7 +33,8 @@ export function VerificationPage() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {TILES.map(({ key, label, icon: Icon, cls }) => (
-          <div key={key} className="rounded-xl border border-line bg-surface p-4" data-testid={`tile-${key}`}>
+          <div key={key} className="glass group relative overflow-hidden rounded-xl border border-line p-4 transition-colors hover:border-accent/30" data-testid={`tile-${key}`}>
+            <span className="pointer-events-none absolute -right-6 -top-6 size-20 rounded-full bg-accent/10 blur-2xl transition-opacity group-hover:opacity-100 opacity-60" aria-hidden="true" />
             <div className="flex items-center gap-2 text-xs text-fg-muted"><Icon className={`size-4 ${cls}`} aria-hidden="true" />{label}</div>
             <p className="mt-2 text-2xl font-semibold text-fg">{stats.data ? stats.data[key] : '—'}</p>
           </div>
@@ -41,7 +42,7 @@ export function VerificationPage() {
       </div>
       {stats.error && <p className="text-sm text-danger">{stats.error}</p>}
 
-      <Card>
+      <Card className="glass">
         <CardHeader icon={ShieldCheck} title="Claims" description="Start a claim from a match page."
           action={
             <Select id="claim-filter" aria-label="Filter by status" value={filter} onChange={(e) => setFilter(e.target.value)} className="py-1.5 text-xs">
@@ -56,7 +57,7 @@ export function VerificationPage() {
             : (
               <ul className="divide-y divide-line">
                 {list.data.items.map((c) => (
-                  <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                  <li key={c.id} className="-mx-2 flex flex-wrap items-center justify-between gap-2 rounded-lg px-2 py-3 transition-colors hover:bg-surface-2/60">
                     <div className="min-w-0">
                       <Link to={`/claims/${c.id}`} className="text-sm font-medium text-fg hover:text-accent">
                         {c.match.lost_item_name} ↔ {c.match.found_item_name}

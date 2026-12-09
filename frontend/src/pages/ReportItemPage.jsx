@@ -2,6 +2,7 @@ import { Camera, Info, Lock, MapPin, Package, Send, UserRound } from 'lucide-rea
 import { useRef, useState } from 'react'
 import { ClueEditor, newClue } from '../components/report/ClueEditor'
 import { ImageDropzone } from '../components/report/ImageDropzone'
+import { UploadProgress } from '../components/immersive/UploadProgress'
 import { ReportTypeToggle } from '../components/report/ReportTypeToggle'
 import { SubmissionSuccess } from '../components/report/SubmissionSuccess'
 import { validateReport } from '../components/report/validateReport'
@@ -266,11 +267,7 @@ export function ReportItemPage() {
               {submitting ? 'Submitting…' : 'Submit report'}
             </Button>
           </div>
-          {submitting && progress != null && (
-            <div className="mt-3 h-1 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-              <div className="h-full bg-accent transition-[width]" style={{ width: `${progress}%` }} />
-            </div>
-          )}
+          <UploadProgress active={submitting} progress={progress} hasPhoto={Boolean(image)} />
         </div>
       </form>
     </div>

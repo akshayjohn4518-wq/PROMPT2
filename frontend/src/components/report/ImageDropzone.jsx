@@ -64,16 +64,20 @@ export function ImageDropzone({ file, onChange, error, onError, disabled }) {
       />
 
       {file ? (
-        <div className="flex flex-col gap-4 rounded-xl border border-line bg-surface-2 p-3 sm:flex-row sm:items-center">
-          <div className="flex h-40 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg bg-canvas sm:size-28">
+        <div className="glass flex flex-col gap-4 rounded-xl border border-accent/25 p-3 animate-fade sm:flex-row sm:items-center">
+          <div className="relative flex h-48 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg bg-canvas shadow-[0_0_28px_rgba(54,216,242,0.18)] sm:size-36">
             {previewUrl && !previewFailed ? (
-              <img src={previewUrl} alt="Selected item" className="size-full object-cover" onError={() => setPreviewFailed(true)} />
+              <img src={previewUrl} alt="Selected item" className="size-full object-cover animate-materialize" onError={() => setPreviewFailed(true)} />
             ) : (
               <span className="px-2 text-center text-[11px] text-fg-subtle">Preview not supported for this format</span>
             )}
+            {disabled && (
+              <span className="pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-transparent via-accent/30 to-transparent animate-scan" aria-hidden="true" />
+            )}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-fg">{file.name}</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">Photo captured</p>
+            <p className="mt-1 truncate text-sm font-medium text-fg">{file.name}</p>
             <p className="mt-0.5 font-mono text-xs text-fg-subtle">
               {formatBytes(file.size)} · {file.type || 'unknown type'}
             </p>
@@ -98,12 +102,22 @@ export function ImageDropzone({ file, onChange, error, onError, disabled }) {
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
           disabled={disabled}
-          className={`flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-6 py-10 text-center transition-colors ${
-            dragging ? 'border-accent bg-accent-soft' : error ? 'border-danger/60' : 'border-line-strong hover:border-accent/50 hover:bg-surface-2'
+          className={`group relative flex w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-dashed px-6 py-12 text-center transition-all duration-300 ${
+            dragging
+              ? 'scale-[1.01] border-accent bg-accent-soft shadow-[0_0_40px_rgba(54,216,242,0.25)]'
+              : error
+                ? 'border-danger/60'
+                : 'border-line-strong bg-[radial-gradient(ellipse_at_center,rgba(54,216,242,0.07),transparent_65%)] hover:border-accent/50 hover:bg-surface-2'
           }`}
         >
-          <ImagePlus className="size-6 text-fg-muted" aria-hidden="true" />
-          <span className="text-sm font-medium text-fg">Drop a photo here, or click to browse</span>
+          <span className="pointer-events-none relative mb-1 grid size-20 place-items-center" aria-hidden="true">
+            <span className={`absolute inset-0 rounded-full border border-dashed border-accent/40 ${dragging ? 'animate-orbit' : 'group-hover:animate-orbit'}`} />
+            <span className="absolute inset-3 rounded-full border border-violet/30" />
+            <span className={`grid size-10 place-items-center rounded-full bg-accent/10 transition-transform duration-300 ${dragging ? 'scale-110' : 'group-hover:-translate-y-0.5'}`}>
+              <ImagePlus className={`size-5 ${dragging ? 'text-accent' : 'text-fg-muted group-hover:text-accent'}`} />
+            </span>
+          </span>
+          <span className="text-sm font-medium text-fg">{dragging ? 'Release to add the photo' : 'Drop a photo here, or click to browse'}</span>
           <span className="text-xs text-fg-subtle">JPEG, PNG, WebP, HEIC or HEIF · up to 10 MB</span>
         </button>
       )}

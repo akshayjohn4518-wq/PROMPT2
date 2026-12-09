@@ -63,6 +63,7 @@ export function toUniverseObjects(reports = []) {
     type: r.report_type,
     label: r.item_name,
     caption: `${r.category} · ${r.location_name}`,
+    category: r.category,
     imageUrl: r.image_url,
   }))
 }

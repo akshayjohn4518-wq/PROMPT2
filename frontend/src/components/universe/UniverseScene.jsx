@@ -1,6 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { AdditiveBlending, Color, MathUtils, Object3D, Spherical, Vector3 } from 'three'
+import { AdditiveBlending, CanvasTexture, Color, MathUtils, Object3D, Spherical, Vector3 } from 'three'
 import { createCardTexture } from './cardTexture'
 
 const CYAN = new Color('#36d8f2')
@@ -91,10 +91,44 @@ function DecorField({ count, animate }) {
   )
 }
 
+/* ------------------------------------------------------------------ soft contact shadow (one shared texture) */
+let shadowTexture = null
+function getShadowTexture() {
+  if (shadowTexture) return shadowTexture
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+  grad.addColorStop(0, 'rgba(0,0,0,0.75)')
+  grad.addColorStop(0.55, 'rgba(0,0,0,0.3)')
+  grad.addColorStop(1, 'rgba(0,0,0,0)')
+  g.fillStyle = grad
+  g.fillRect(0, 0, 128, 128)
+  shadowTexture = new CanvasTexture(c)
+  return shadowTexture
+}
+
+/* ------------------------------------------------------------------ abstract category glyph (decorative, not the real object) */
+function CategoryGeometry({ category }) {
+  switch (category) {
+    case 'Electronics': return <boxGeometry args={[0.36, 0.22, 0.04]} />
+    case 'Bags': return <torusGeometry args={[0.16, 0.035, 8, 20, Math.PI]} />
+    case 'Clothing': return <coneGeometry args={[0.16, 0.3, 4]} />
+    case 'Accessories': return <torusGeometry args={[0.15, 0.03, 8, 24]} />
+    case 'Documents': return <boxGeometry args={[0.26, 0.34, 0.01]} />
+    case 'Keys': return <cylinderGeometry args={[0.03, 0.03, 0.36, 8]} />
+    case 'Books': return <boxGeometry args={[0.28, 0.34, 0.08]} />
+    default: return <icosahedronGeometry args={[0.16, 0]} />
+  }
+}
+
 /* ------------------------------------------------------------------ one report as a floating card */
 function FloatingObject({ obj, position, index, animate, selected, dimmed, onSelect, onHover, interactive, cardHeight = 1.7 }) {
   const group = useRef()
   const mesh = useRef()
+  const glyph = useRef()
+  const shadow = useRef()
+  const shadowMap = useMemo(() => getShadowTexture(), [])
   const [hovered, setHovered] = useState(false)
   const invalidate = useThree((s) => s.invalidate)
   const card = useMemo(() => createCardTexture(obj, invalidate), [obj, invalidate])
@@ -110,6 +144,15 @@ function FloatingObject({ obj, position, index, animate, selected, dimmed, onSel
     const bob = animate ? Math.sin(t * 0.6 + index * 1.7) * 0.12 : 0
     group.current.position.set(position[0], position[1] + bob, position[2])
     if (animate) group.current.rotation.y = Math.sin(t * 0.3 + index) * 0.12
+    if (glyph.current && animate) {
+      glyph.current.rotation.set(t * 0.5 + index, t * 0.7, 0)
+      glyph.current.position.y = height / 2 - 0.05 + Math.sin(t * 1.1 + index) * 0.06
+    }
+    if (shadow.current) {
+      // shadow stays on the 'floor' while the card bobs: lighter and wider as it rises
+      shadow.current.position.y = -height / 2 - 0.32 - bob
+      shadow.current.material.opacity = (dimmed ? 0.18 : 0.45) - bob * 0.8
+    }
     const target = hovered || selected ? 1.12 : 1
     const s = MathUtils.damp(group.current.scale.x, target, 8, dt)
     group.current.scale.setScalar(s)
@@ -122,6 +165,16 @@ function FloatingObject({ obj, position, index, animate, selected, dimmed, onSel
   const accent = obj.type === 'lost' ? VIOLET : CYAN
   return (
     <group ref={group} position={position}>
+      <mesh ref={shadow} rotation={[-Math.PI / 2, 0, 0]} position={[0, -height / 2 - 0.32, 0]} scale={[width * 1.1, height * 0.38, 1]} renderOrder={-1}>
+        <planeGeometry />
+        <meshBasicMaterial map={shadowMap} transparent depthWrite={false} opacity={0.45} />
+      </mesh>
+      {obj.category && (
+        <mesh ref={glyph} position={[width / 2 + 0.22, height / 2 - 0.05, 0.12]}>
+          <CategoryGeometry category={obj.category} />
+          <meshStandardMaterial color="#1b2635" emissive={accent} emissiveIntensity={hovered || selected ? 0.9 : 0.4} wireframe />
+        </mesh>
+      )}
       {/* soft glow behind the card */}
       <mesh position={[0, 0, -0.02]} scale={[width * 1.08, height * 1.06, 1]}>
         <planeGeometry />

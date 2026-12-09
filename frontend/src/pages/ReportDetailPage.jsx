@@ -2,6 +2,7 @@ import { ArrowLeft, CalendarDays, Clock, Lock, MapPin, RefreshCw, Tag } from 'lu
 import { useParams } from 'react-router-dom'
 import { ReportStatusBadge, ReportTypeBadge } from '../components/reports/ReportBadges'
 import { ObjectStage } from '../components/immersive/ObjectStage'
+import { RelatedObjects } from '../components/immersive/RelatedObjects'
 import { ReportAnalysisCard, ReportMatchesCard } from '../components/reports/ReportInvestigation'
 import { Button, LinkButton } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
@@ -84,6 +85,7 @@ export function ReportDetailPage() {
         <ReportMatchesCard reportId={report.id} reportType={report.report_type} />
         </div>
       </div>
+      <RelatedObjects reportId={report.id} category={report.category} />
     </div>
   )
 }

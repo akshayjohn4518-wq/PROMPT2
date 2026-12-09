@@ -82,12 +82,16 @@
   100% { opacity: 1; transform: none; filter: none; }
 }
 @keyframes link-flow { to { stroke-dashoffset: -24; } }
+@keyframes scan-x { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
 
 @utility animate-reveal { animation: reveal-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @utility animate-fade { animation: fade-in 0.9s ease-out both; }
 @utility animate-scan { animation: scan-line 2.4s ease-in-out infinite; }
 @utility animate-materialize { animation: materialize 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @utility animate-link-flow { animation: link-flow 1.2s linear infinite; }
+@utility animate-scan-x { animation: scan-x 1.4s ease-in-out infinite; }
+@utility animate-orbit { animation: orbit-spin 14s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

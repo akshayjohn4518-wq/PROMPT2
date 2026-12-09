@@ -2,6 +2,7 @@ import { ArrowLeft, CheckCircle2, Clock, Hand, Lock, RefreshCw, Send, ShieldAler
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ClaimStatusBadge } from '../components/claims/ClaimStatusBadge'
+import { VerificationJourney } from '../components/immersive/VerificationJourney'
 import { Button, LinkButton } from '../components/ui/Button'
 import { Card, CardBody, CardHeader } from '../components/ui/Card'
 import { FormField, TextArea, TextInput } from '../components/ui/FormField'
@@ -23,7 +24,7 @@ function Outcome({ decision }) {
   const o = OUTCOME[decision.outcome]
   const Icon = o.icon
   return (
-    <div className={`flex items-start gap-3 rounded-xl border p-4 ${o.cls}`} role="status" data-testid="claim-outcome">
+    <div className={`flex items-start gap-3 rounded-xl border p-4 animate-materialize ${o.cls}`} role="status" data-testid="claim-outcome">
       <Icon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
       <div>
         <p className="text-sm font-semibold">{o.title}{decision.decided_by === 'reviewer' ? ' (by a reviewer)' : ''}</p>
@@ -61,10 +62,21 @@ function AnswerForm({ claim, initialEmail, onDone }) {
     }
   }
 
+  const answered = claim.questions.filter((q) => (answers[q.id] ?? '').trim()).length
   return (
     <form onSubmit={submit} className="space-y-5">
-      {claim.questions.map((q, i) => (
-        <FormField key={q.id} id={`answer-${q.id}`} label={`${i + 1}. ${q.text}`}
+      <div className="flex items-center gap-3" aria-hidden="true">
+        <div className="h-1 flex-1 overflow-hidden rounded-full bg-surface-2">
+          <div className="h-full rounded-full bg-gradient-to-r from-violet to-accent transition-[width] duration-500" style={{ width: `${(answered / claim.questions.length) * 100}%` }} />
+        </div>
+        <span className="font-mono text-[11px] text-fg-muted">{answered}/{claim.questions.length} answered</span>
+      </div>
+      {claim.questions.map((q, i) => {
+        const has = Boolean((answers[q.id] ?? '').trim())
+        return (
+        <div key={q.id} className={`relative rounded-xl border p-4 pl-14 transition-colors animate-reveal ${has ? 'border-accent/30 bg-accent-soft/30' : 'border-line bg-surface-2/40'}`} style={{ animationDelay: `${i * 90}ms` }}>
+        <span className={`absolute left-4 top-4 grid size-7 place-items-center rounded-full border font-mono text-xs ${has ? 'border-accent/60 bg-accent/15 text-accent shadow-[0_0_12px_rgba(54,216,242,0.35)]' : 'border-line-strong text-fg-muted'}`} aria-hidden="true">{i + 1}</span>
+        <FormField id={`answer-${q.id}`} label={q.text}
           hint={q.answer_kind === 'identifier' ? 'Type the number or code exactly as it appears.' : 'Describe it in your own words. Wording does not need to match exactly.'}>
           {q.answer_kind === 'identifier' ? (
             <TextInput id={`answer-${q.id}`} value={answers[q.id] ?? ''} maxLength={500} required autoComplete="off"
@@ -74,7 +86,9 @@ function AnswerForm({ claim, initialEmail, onDone }) {
               onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))} disabled={busy} />
           )}
         </FormField>
-      ))}
+        </div>
+        )
+      })}
       <FormField id="confirm-email" label="Confirm your email" hint="Must be the email you used to start this claim.">
         <TextInput id="confirm-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} disabled={busy} />
       </FormField>
@@ -122,10 +136,12 @@ export function ClaimPage() {
         <ClaimStatusBadge status={claim.status} />
       </div>
 
+      <VerificationJourney status={claim.status} attemptsUsed={claim.attempts_used} />
+
       <Outcome decision={claim.decision} />
 
       {canAnswer && (
-        <Card>
+        <Card className="glass">
           <CardHeader icon={Lock} title="Answer the verification questions"
             description="These questions are about private details the owner recorded when reporting the item. They are not visible in the public report or photo." />
           <CardBody><AnswerForm claim={claim} initialEmail={location.state?.email} onDone={setOverride} /></CardBody>
